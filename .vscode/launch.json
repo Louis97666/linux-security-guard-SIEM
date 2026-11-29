@@ -1,0 +1,88 @@
+{
+  // Security Guard: Startkonfigurationen fuer VS Code (Ansicht "Ausfuehren und Debuggen", Strg+Umschalt+D).
+  // Voraussetzung: Python-Erweiterung in VS Code und "py -m pip install -r requirements.txt".
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Guard: alle Module (Dry-Run)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/Security_guard.py",
+      "args": ["--whitelist", "--geoip", "--db", "--dry-run"],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal"
+    },
+    {
+      // sperrt wirklich: VS Code muss als Administrator (Windows) bzw. mit root-Rechten laufen
+      "name": "Guard: alle Module (scharf, Admin)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/Security_guard.py",
+      "args": ["--whitelist", "--geoip", "--db"],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "Demo-Daten erzeugen",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/dashboard_data.py",
+      "args": ["--demo"],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "Dashboard: Tkinter",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/dashboard_tkinter.py",
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal"
+    },
+    {
+      // http://127.0.0.1:5000
+      "name": "Dashboard: Flask",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/dashboard_flask.py",
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal"
+    },
+    {
+      // http://127.0.0.1:8501 - cwd ist wichtig, damit .streamlit/config.toml gelesen wird
+      "name": "Dashboard: Streamlit",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "streamlit",
+      "args": ["run", "${workspaceFolder}/dashboard_streamlit.py"],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "Alle Tests",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "unittest",
+      "args": ["-v"],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal"
+    }
+  ],
+  "compounds": [
+    {
+      "name": "Web-Dashboards (Flask + Streamlit)",
+      "configurations": ["Dashboard: Flask", "Dashboard: Streamlit"],
+      "stopAll": true
+    },
+    {
+      "name": "Guard + Web-Dashboards (Dry-Run)",
+      "configurations": ["Guard: alle Module (Dry-Run)", "Dashboard: Flask", "Dashboard: Streamlit"],
+      "stopAll": true
+    },
+    {
+      "name": "Guard + Tkinter (Dry-Run)",
+      "configurations": ["Guard: alle Module (Dry-Run)", "Dashboard: Tkinter"],
+      "stopAll": true
+    }
+  ]
+}

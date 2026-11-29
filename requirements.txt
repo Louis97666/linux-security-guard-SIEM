@@ -1,0 +1,4 @@
+# Nur fuer die Web-Dashboards noetig. Core, Module und das Tkinter-Dashboard brauchen nur die Python-Standardbibliothek.
+# Installation: py -m pip install -r requirements.txt   (Linux: in einer venv mit python3 -m pip ...)
+flask>=3.0
+streamlit>=1.67   # getestete Version; nutzt st.fragment(run_every=...) und width="stretch"
