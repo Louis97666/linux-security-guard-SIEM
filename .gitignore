@@ -8,3 +8,6 @@ incident_audit.log
 __pycache__/
 *.pyc
 .venv/
+
+# Geheimnisse (Cloud-URL und API-Schluessel) - ins Repo kommt nur die Vorlage .env.example
+.env
