@@ -2,6 +2,12 @@
 # Erlaubt sind einzelne IPs (IPv4/IPv6) und ganze Netze in CIDR-Schreibweise.
 # Kommentare mit '#', auch am Zeilenende. Aenderungen gelten sofort, ohne Neustart.
 # Loopback (127.0.0.1, ::1) ist immer geschuetzt und muss nicht eingetragen werden.
+# Beispiel fuer ein ganzes Netz statt einzelner IPs (CIDR-Schreibweise):
+# 192.168.50.0/24   # Beispiel-Netz
 
 192.168.1.50      # Admin-Workstation
 10.0.0.99         # Jump-Host
+192.168.0.238	  # WIN11-Host
+192.168.211.128   # Win11-VM
+192.168.211.129   # Main-Kali
+192.168.211.132	  # UBUNTU-VM
