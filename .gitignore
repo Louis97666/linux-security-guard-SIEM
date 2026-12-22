@@ -11,3 +11,7 @@ __pycache__/
 
 # Geheimnisse (Cloud-URL und API-Schluessel) - ins Repo kommt nur die Vorlage .env.example
 .env
+
+# Persoenliche/noch nicht gegengelesene Dokumente - nicht fuers Repo gedacht
+docs/
+*.bak
