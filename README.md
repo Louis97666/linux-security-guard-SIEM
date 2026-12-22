@@ -1,58 +1,93 @@
 # 🛡️ Linux Security Guard & Automated SIEM/SOAR
 
-> *Lightweight Python Mini-SIEM & SOAR prototype for real-time SSH brute-force detection, automated UFW firewall containment, and ISO 27001/BSI incident response.*
-> 
-> *Ein leichtgewichtiger Python Mini-SIEM- & SOAR-Prototyp zur Echtzeit-Erkennung von SSH-Brute-Force-Angriffen, automatisierter UFW-Firewall-Eindämmung und ISO 27001/BSI-konformen Incident Response.*
+> *Lightweight Python Mini-SIEM & SOAR prototype for real-time SSH/SMB brute-force detection, automated firewall containment, GeoIP enrichment, SQLite logging, live web dashboards and a cloud/webhook connector — stdlib-only core, tested end-to-end including a real cloud delivery path.*
+>
+> *Ein leichtgewichtiger Python Mini-SIEM-/SOAR-Prototyp zur Echtzeit-Erkennung von SSH-/SMB-Brute-Force-Angriffen, automatisierter Firewall-Eindämmung, GeoIP-Anreicherung, SQLite-Protokollierung, Live-Web-Dashboards und einem Cloud-/Webhook-Connector — stdlib-only im Kern, Ende-zu-Ende getestet inklusive echter Cloud-Zustellung.*
+
+---
+
+## ✅ Status
+
+Vollständig durchgetestet: **16/16 Testfälle bestanden**, darunter Live-Dashboard per SSH-Tunnel, Cloud-Zustellung an einen eigenen Azure-Empfänger, Ausfallverhalten bei Cloud-Unterbrechung und Zustellung an einen echten Internetdienst (Azure Logic App). Details: siehe [`INCIDENT_PLAYBOOK.md`](INCIDENT_PLAYBOOK.md).
 
 ---
 
 ## 🚀 Features (Funktionen)
-- **Real-Time Log Monitoring:** Parses Linux system logs (`/var/log/auth.log`) live.
-- **Threat Detection:** Detects rapid failed SSH login attempts (Brute-Force heuristic).
-- **Automated Containment (SOAR):** Instantly blocks malicious IP addresses via Linux UFW.
-- **Audit & Alerting:** Generates tamper-resistant local audit logs and optional webhooks (Discord/Teams).
+
+| Baustein | Funktion |
+|---|---|
+| **Core** (`Security_guard_core.py`) | Echtzeit-Log-Analyse (`journalctl`/`auth.log`/Windows-Security-Log/macOS), Brute-Force-Heuristik im gleitenden Zeitfenster, automatische Firewall-Sperre (`ufw`/`iptables`/`netsh`/`pf`), plattformübergreifend (Linux, Windows, macOS) nur mit der Python-Standardbibliothek |
+| **Whitelist** (`Security_guard_whitelist.py`) | Admin-IPs/-Netze (CIDR) werden nie gezählt/gesperrt, Datei-Reload live ohne Neustart |
+| **GeoIP** (`Security_guard_geoip.py`) | Reichert Sperrmeldungen um Herkunftsland, Provider und AS-Nummer an |
+| **SQLite** (`Security_guard_sqlite.py`) | Jedes Ereignis strukturiert in einer lokalen Datenbank, Datenquelle der Dashboards |
+| **Cloud-Connector** (`Security_guard_cloud.py`) | Ereignisse per HTTPS-POST an ein beliebiges Cloud-SIEM/Webhook (z. B. Azure Logic App/Sentinel), HTTPS-Pflicht, API-Key nur aus Umgebungsvariable, läuft im Hintergrund-Thread ohne die Erkennung zu verzögern |
+| **Dashboards** (Tkinter/Flask/Streamlit) | Identisches Live-Lagebild in drei Varianten: offline-GUI, Web mit JSON-API, datenlastiges Web-UI |
 
 ---
 
 ## 📋 Compliance & Frameworks
-- **ISO 27001 (Control A.16):** Covers Information Security Incident Management and automated containment.
-- **BSI IT-Grundschutz (OPS.1.1.5 & SYS.1.3):** Structured logging and early threat detection on Linux server systems.
+
+- **ISO/IEC 27001:2022:** Control A.5.24 (Incident Management Planung), A.8.16 (Monitoring Activities)
+- **BSI IT-Grundschutz:** Baustein OPS.1.1.5 (Protokollierung), SYS.1.3 (Server unter Linux)
+
+Vollständiges Playbook mit allen 16 Testfällen und Beobachtungen folgt nach interner Gegenlesung.
 
 ---
 
 ## ⚙️ Quickstart (Schnellstart)
 
-1. Clone the repository / Repository klonen:
-   ```bash
-   git clone [https://github.com/DEIN-BENUTZERNAME/linux-security-guard-SIEM.git](https://github.com/DEIN-BENUTZERNAME/linux-security-guard-SIEM.git)
-   cd linux-security-guard-SIEM
+```bash
+git clone https://github.com/Louis97666/linux-security-guard-SIEM.git
+cd linux-security-guard-SIEM
+```
+
+Nur Core + Module: keine Installation nötig (reine Standardbibliothek).
+Für die Web-Dashboards (Flask/Streamlit) zusätzlich:
+
+```bash
+py -m pip install -r requirements.txt          # Windows
+python3 -m pip install -r requirements.txt     # Linux/macOS
+```
+
+**Starten** (Windows: `py`, Linux/macOS: `python3`):
+
+```bash
+py Security_guard.py --dry-run                              # nur Core, nichts sperren
+py Security_guard.py --whitelist --geoip --db --dry-run      # Core + Whitelist + GeoIP + SQLite
+py Security_guard.py --db --cloud-url                        # + Cloud, URL/Key aus Umgebungsvariablen
+```
+
+Jedes Modul lässt sich auch einzeln starten (`Security_guard_<modul>.py`). Für eine scharfe Sperre (ohne `--dry-run`) werden Admin-/Root-Rechte benötigt.
+
+**Dashboards:**
+
+```bash
+py dashboard_data.py --demo        # Demo-Daten erzeugen, falls noch keine echten Events vorliegen
+py dashboard_tkinter.py            # Offline-GUI
+py dashboard_flask.py              # http://127.0.0.1:5000
+py -m streamlit run dashboard_streamlit.py   # http://127.0.0.1:8501
+```
+
+Alle drei lesen dieselbe SQLite-Datenbank und zeigen garantiert identische Zahlen.
 
 ---
 
-## 🧩 Planned / Easy-to-Integrate Modules (Erweiterungsmodule)
-To demonstrate scalability and advanced engineering, the following modules can be easily plugged into the core engine:(Um Skalierbarkeit zu zeigen, lässt sich das System unkompliziert um folgende Module erweitern:)
+## 🧪 Tests
 
-🗄️ Database Integration (SQLite):
+```bash
+py -m unittest -v
+```
 
-Storing historical incident data and attacker metadata in a local database instead of volatile memory.
-
-🌍 GeoIP Enrichment:
-
-Using geoip2 to automatically resolve the attacker's country of origin during the alert phase.
-
-⏱️ Dynamic IP Whitelisting:
-
-Implementaion an automated safe-list for administrative IPs to prevent self-lockouts.
-
-📊 Web Dashboard (Streamlit / Flask):
-
-Building a lightweight local web interface to visualize blocked IPs and attack frequencies over time.
-
-☁️ Cloud SIEM Connector (Azure / Microsoft Sentinel):
-
-Forward structured events via API to cloud storage or log analytics workspaces (SC-900 alignment).
+Fehlen Flask/Streamlit/Tkinter lokal, werden die jeweiligen Tests übersprungen statt abzubrechen.
 
 ---
 
 ## 📄 Documentation / Dokumentation
-Check out the INCIDENT_PLAYBOOK.md for detailed standard operating procedures (SOP) regarding incident handling.
+
+Siehe [`INCIDENT_PLAYBOOK.md`](INCIDENT_PLAYBOOK.md) für Scope, Compliance-Einordnung und den Incident-Lifecycle. Das vollständige Testprotokoll (16 Testfälle, Lab-Setup, Beobachtungen) wird nach Gegenlesung ergänzt.
+
+---
+
+## 📜 License
+
+Noch nicht festgelegt.
