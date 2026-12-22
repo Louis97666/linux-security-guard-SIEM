@@ -1,5 +1,7 @@
 # 🛡️ Linux Security Guard & Automated SIEM/SOAR
 
+🇩🇪 Deutsch (diese Seite) · 🇬🇧 [English version](README.en.md)
+
 > *Lightweight Python Mini-SIEM & SOAR prototype for real-time SSH/SMB brute-force detection, automated firewall containment, GeoIP enrichment, SQLite logging, live web dashboards and a cloud/webhook connector — stdlib-only core, tested end-to-end including a real cloud delivery path.*
 >
 > *Ein leichtgewichtiger Python Mini-SIEM-/SOAR-Prototyp zur Echtzeit-Erkennung von SSH-/SMB-Brute-Force-Angriffen, automatisierter Firewall-Eindämmung, GeoIP-Anreicherung, SQLite-Protokollierung, Live-Web-Dashboards und einem Cloud-/Webhook-Connector — stdlib-only im Kern, Ende-zu-Ende getestet inklusive echter Cloud-Zustellung.*
