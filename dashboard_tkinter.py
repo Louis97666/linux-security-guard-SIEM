@@ -11,7 +11,6 @@ import dashboard_data as data
 
 C = {"bg": "#10151c", "panel": "#18202a", "line": "#2a323e", "fg": "#e4e8ef", "muted": "#98a2b3", "accent": "#7d9ef5",
      "failed": "#f0b56a", "alert": "#f2857b", "blocked": "#6fcf97", "block_failed": "#d19bf5"}
-LABELS = {"failed": "Fehlversuche", "alert": "Alarme", "blocked": "Sperren", "block_failed": "Sperre fehlgeschlagen"}
 REFRESH_MS = 2000
 
 
@@ -37,7 +36,7 @@ class Dashboard(tk.Tk):
         tiles = tk.Frame(self, bg=C["bg"])
         tiles.grid(row=1, column=0, columnspan=2, sticky="ew", pady=12)
         self.tiles = {}
-        for i, (event, label) in enumerate(LABELS.items()):
+        for i, (event, label) in enumerate(data.LABELS.items()):
             tiles.columnconfigure(i, weight=1, uniform="tile")
             box = tk.Frame(tiles, bg=C["panel"], padx=14, pady=10, highlightthickness=1, highlightbackground=C["line"])
             box.grid(row=0, column=i, sticky="ew", padx=(0 if i == 0 else 8, 0))
@@ -53,7 +52,7 @@ class Dashboard(tk.Tk):
         self.chart.bind("<Configure>", lambda _: self.draw_chart())
         self.recent = self.table(4, 0, "Letzte Ereignisse", {"timestamp": 160, "event": 110, "ip": 140, "message": 560},
                                  {"timestamp": "Zeit", "event": "Ereignis", "ip": "IP", "message": "Meldung"}, span=2)
-        for event in LABELS:
+        for event in data.LABELS:
             self.recent.tag_configure(event, foreground=C[event])
 
     def panel(self, row, col, title, span=1):

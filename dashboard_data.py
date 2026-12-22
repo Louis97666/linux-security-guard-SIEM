@@ -13,6 +13,7 @@ from Security_guard_sqlite import SCHEMA
 
 DEFAULT_DB = os.path.join(core.HERE, "security_guard.db")
 EVENTS = ("failed", "alert", "blocked", "block_failed")
+LABELS = {"failed": "Fehlversuche", "alert": "Alarme", "blocked": "Sperren", "block_failed": "Sperre fehlgeschlagen"}  # von allen Dashboards geteilt
 QUERIES = {  # jede Kennzahl ist genau eine SQL-Abfrage
     "top": "SELECT ip, COUNT(*) AS attempts, MAX(timestamp) AS last_seen, MAX(origin) AS origin FROM incidents "
            "WHERE event = 'failed' GROUP BY ip ORDER BY attempts DESC LIMIT 5",

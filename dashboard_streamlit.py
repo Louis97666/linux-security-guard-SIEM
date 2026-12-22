@@ -10,7 +10,6 @@ from datetime import datetime
 import streamlit as st
 import dashboard_data as data
 
-LABELS = {"failed": "Fehlversuche", "alert": "Alarme", "blocked": "Sperren", "block_failed": "Sperre fehlgeschlagen"}
 TIME = st.column_config.DatetimeColumn  # ISO-Zeitstempel lesbar anzeigen
 
 parser = argparse.ArgumentParser()
@@ -26,7 +25,7 @@ def lagebild():
     snap = data.snapshot(DB)
     if snap["error"]:
         st.warning(snap["error"])
-    for column, (event, label) in zip(st.columns(4), LABELS.items()):
+    for column, (event, label) in zip(st.columns(4), data.LABELS.items()):
         column.metric(label, snap["counts"][event])
 
     left, right = st.columns(2)
