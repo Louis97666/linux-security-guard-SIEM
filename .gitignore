@@ -1,0 +1,17 @@
+# Laufzeitdaten des Security Guard - gehoeren nie ins Repo
+incident_audit.log
+*.db
+*.db-wal
+*.db-shm
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Geheimnisse (Cloud-URL und API-Schluessel) - ins Repo kommt nur die Vorlage .env.example
+.env
+
+# Persoenliche/noch nicht gegengelesene Dokumente - nicht fuers Repo gedacht
+docs/
+*.bak

@@ -1,61 +1,97 @@
-# 🛡️ Cross-Platform Security Guard & Automated SIEM/SOAR
+# 🛡️ Linux Security Guard & Automated SIEM/SOAR
 
-> *Lightweight cross-platform Python Mini-SIEM & SOAR prototype featuring an interactive Tkinter setup GUI, real-time log monitoring, automated firewall containment (UFW/Netsh), and ISO 27001/BSI compliance.*
-> 
-> *Ein leichtgewichtiger, plattformübergreifender Python Mini-SIEM- & SOAR-Prototyp mit interaktivem Tkinter-Setup-GUI, Echtzeit-Log-Überwachung, automatisierter Firewall-Eindämmung (UFW/Netsh) und ISO 27001/BSI-konformen Incident Response.*
+🇩🇪 Deutsch (diese Seite) · 🇬🇧 [English version](README.en.md)
+
+> *Lightweight Python Mini-SIEM & SOAR prototype for real-time SSH/SMB brute-force detection, automated firewall containment, GeoIP enrichment, SQLite logging, live web dashboards and a cloud/webhook connector — stdlib-only core, tested end-to-end including a real cloud delivery path.*
+>
+> *Ein leichtgewichtiger Python Mini-SIEM-/SOAR-Prototyp zur Echtzeit-Erkennung von SSH-/SMB-Brute-Force-Angriffen, automatisierter Firewall-Eindämmung, GeoIP-Anreicherung, SQLite-Protokollierung, Live-Web-Dashboards und einem Cloud-/Webhook-Connector — stdlib-only im Kern, Ende-zu-Ende getestet inklusive echter Cloud-Zustellung.*
+
+---
+
+## ✅ Status
+
+Vollständig durchgetestet: **16/16 Testfälle bestanden**, darunter Live-Dashboard per SSH-Tunnel, Cloud-Zustellung an einen eigenen Azure-Empfänger, Ausfallverhalten bei Cloud-Unterbrechung und Zustellung an einen echten Internetdienst (Azure Logic App). Details: siehe [`INCIDENT_PLAYBOOK.md`](INCIDENT_PLAYBOOK.md).
 
 ---
 
 ## 🚀 Features (Funktionen)
-- **Cross-Platform Support:** Runs natively on Linux, Windows, and sub-systems (WSL / Containers) / *Läuft nativ auf Linux, Windows und WSL/Containern.*
-- **Interactive Tkinter Setup GUI:** Start-up configuration popup to dynamically set OS, log path, and threshold limits / *Startbegleitendes Pop-up zur dynamischen Konfiguration von Betriebssystem, Log-Pfad und Schwellenwerten.*
-- **Real-Time Log Monitoring:** Parses system logs live via regex / *Überwacht Log-Dateien (Linux Auth-Logs oder Windows-Ereignisquellen) in Echtzeit.*
-- **Automated Containment (SOAR):** Instantly blocks malicious IP addresses via Linux UFW or Windows Firewall (`netsh`) / *Sofortige IP-Sperrung über UFW oder Windows Firewall.*
-- **Audit & Alerting:** Generates tamper-resistant local audit logs (`incident_audit.log`) and optional webhooks / *Revisionssicheres Audit-Logging und optionale Webhooks.*
+
+| Baustein | Funktion |
+|---|---|
+| **Core** (`Security_guard_core.py`) | Echtzeit-Log-Analyse (`journalctl`/`auth.log`/Windows-Security-Log/macOS), Brute-Force-Heuristik im gleitenden Zeitfenster, automatische Firewall-Sperre (`ufw`/`iptables`/`netsh`/`pf`), plattformübergreifend (Linux, Windows, macOS) nur mit der Python-Standardbibliothek |
+| **Whitelist** (`Security_guard_whitelist.py`) | Admin-IPs/-Netze (CIDR) werden nie gezählt/gesperrt, Datei-Reload live ohne Neustart |
+| **GeoIP** (`Security_guard_geoip.py`) | Reichert Sperrmeldungen um Herkunftsland, Provider und AS-Nummer an |
+| **SQLite** (`Security_guard_sqlite.py`) | Jedes Ereignis strukturiert in einer lokalen Datenbank, Datenquelle der Dashboards |
+| **Cloud-Connector** (`Security_guard_cloud.py`) | Ereignisse per HTTPS-POST an ein beliebiges Cloud-SIEM/Webhook (z. B. Azure Logic App/Sentinel), HTTPS-Pflicht, API-Key nur aus Umgebungsvariable, läuft im Hintergrund-Thread ohne die Erkennung zu verzögern |
+| **Dashboards** (Tkinter/Flask/Streamlit) | Identisches Live-Lagebild in drei Varianten: offline-GUI, Web mit JSON-API, datenlastiges Web-UI |
 
 ---
 
 ## 📋 Compliance & Frameworks
-- **ISO 27001 (Control A.16):** Covers Information Security Incident Management and automated containment.
-- **BSI IT-Grundschutz (OPS.1.1.5 & SYS.1.3):** Structured logging and early threat detection on Linux and Windows server systems.
+
+- **ISO/IEC 27001:2022:** Control A.5.24 (Incident Management Planung), A.8.16 (Monitoring Activities)
+- **BSI IT-Grundschutz:** Baustein OPS.1.1.5 (Protokollierung), SYS.1.3 (Server unter Linux)
+
+Vollständiges Playbook mit allen 16 Testfällen und Beobachtungen folgt nach interner Gegenlesung.
+
+> **Hinweis:** Das Playbook dient als Beispiel/Nachweis für den Labortest dieses Projekts, nicht als Dokumentation eines echten Incident-Response-Falls.
 
 ---
 
 ## ⚙️ Quickstart (Schnellstart)
 
-1. Clone the repository / Repository klonen:
-   ```bash
-   git clone [https://github.com/DEIN-BENUTZERNAME/linux-security-guard-SIEM.git](https://github.com/DEIN-BENUTZERNAME/linux-security-guard-SIEM.git)
-   cd linux-security-guard-SIEM
+```bash
+git clone https://github.com/Louis97666/linux-security-guard-SIEM.git
+cd linux-security-guard-SIEM
+```
+
+Nur Core + Module: keine Installation nötig (reine Standardbibliothek).
+Für die Web-Dashboards (Flask/Streamlit) zusätzlich:
+
+```bash
+py -m pip install -r requirements.txt          # Windows
+python3 -m pip install -r requirements.txt     # Linux/macOS
+```
+
+**Starten** (Windows: `py`, Linux/macOS: `python3`):
+
+```bash
+py Security_guard.py --dry-run                              # nur Core, nichts sperren
+py Security_guard.py --whitelist --geoip --db --dry-run      # Core + Whitelist + GeoIP + SQLite
+py Security_guard.py --db --cloud-url                        # + Cloud, URL/Key aus Umgebungsvariablen
+```
+
+Jedes Modul lässt sich auch einzeln starten (`Security_guard_<modul>.py`). Für eine scharfe Sperre (ohne `--dry-run`) werden Admin-/Root-Rechte benötigt.
+
+**Dashboards:**
+
+```bash
+py dashboard_data.py --demo        # Demo-Daten erzeugen, falls noch keine echten Events vorliegen
+py dashboard_tkinter.py            # Offline-GUI
+py dashboard_flask.py              # http://127.0.0.1:5000
+py -m streamlit run dashboard_streamlit.py   # http://127.0.0.1:8501
+```
+
+Alle drei lesen dieselbe SQLite-Datenbank und zeigen garantiert identische Zahlen.
 
 ---
 
-## 🧩 Planned / Easy-to-Integrate Modules (Erweiterungsmodule)
+## 🧪 Tests
 
-To demonstrate scalability and advanced engineering, the following modules can be easily plugged into the core engine:(Um Skalierbarkeit zu zeigen, lässt sich das System unkompliziert um folgende Module erweitern:)
+```bash
+py -m unittest -v
+```
 
-🗄️ Database Integration (SQLite):
-
-Storing historical incident data and attacker metadata in a local database instead of volatile memory.
-
-🌍 GeoIP Enrichment:
-
-Using geoip2 to automatically resolve the attacker's country of origin during the alert phase.
-
-⏱️ Dynamic IP Whitelisting:
-
-Implementaion an automated safe-list for administrative IPs to prevent self-lockouts.
-
-📊 Web Dashboard (Streamlit / Flask):
-
-Building a lightweight local web interface to visualize blocked IPs and attack frequencies over time.
-
-☁️ Cloud SIEM Connector (Azure / Microsoft Sentinel):
-
-Forward structured events via API to cloud storage or log analytics workspaces (SC-900 alignment).
+Fehlen Flask/Streamlit/Tkinter lokal, werden die jeweiligen Tests übersprungen statt abzubrechen.
 
 ---
 
 ## 📄 Documentation / Dokumentation
 
-Check out the INCIDENT_PLAYBOOK.md for detailed standard operating procedures (SOP) regarding incident handling.    
+Siehe [`INCIDENT_PLAYBOOK.md`](INCIDENT_PLAYBOOK.md) für Scope, Compliance-Einordnung und den Incident-Lifecycle. Das vollständige Testprotokoll (16 Testfälle, Lab-Setup, Beobachtungen) wird nach Gegenlesung ergänzt.
+
+---
+
+## 📜 License
+
+Noch nicht festgelegt.
