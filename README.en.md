@@ -32,6 +32,8 @@ Fully tested: **16/16 test cases passed**, including a live dashboard over an SS
 
 The full playbook with all 16 test cases and observations follows after internal review.
 
+> **Note:** The playbook serves as a sample/evidence from this project's lab testing, not as documentation of a real incident response case.
+
 ---
 
 ## ⚙️ Quickstart

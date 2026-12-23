@@ -34,6 +34,8 @@ Vollständig durchgetestet: **16/16 Testfälle bestanden**, darunter Live-Dashbo
 
 Vollständiges Playbook mit allen 16 Testfällen und Beobachtungen folgt nach interner Gegenlesung.
 
+> **Hinweis:** Das Playbook dient als Beispiel/Nachweis für den Labortest dieses Projekts, nicht als Dokumentation eines echten Incident-Response-Falls.
+
 ---
 
 ## ⚙️ Quickstart (Schnellstart)
